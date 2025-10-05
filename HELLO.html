@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anu’s Feelings 💕</title>
+<style>
+  body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #ffd6e0, #ffe6eb);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  .container {
+    background: #fff;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    text-align: center;
+    width: 90%;
+    max-width: 400px;
+    transition: all 0.3s;
+  }
+  h2 {
+    color: #e91e63;
+  }
+  input, select, button {
+    width: 90%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-size: 1em;
+  }
+  button {
+    background-color: #e91e63;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  button:hover {
+    background-color: #d81b60;
+  }
+  .hidden {
+    display: none;
+  }
+  #notification {
+    background-color: #4caf50;
+    color: white;
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    display: none;
+  }
+  /* --- Mini Game --- */
+  #gameArea {
+    position: relative;
+    height: 400px;
+    border: 2px solid #ffb6c1;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: #fff0f5;
+  }
+  .heart {
+    position: absolute;
+    font-size: 2em;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .heart:hover {
+    transform: scale(1.2);
+  }
+</style>
+</head>
+<body>
+
+<!-- Sign Up Page -->
+<div class="container" id="signupPage">
+  <h2>Sign Up 💞</h2>
+  <input type="text" id="signupUser" placeholder="Enter username (e.g. Anu)">
+  <input type="password" id="signupPass" placeholder="Enter password">
+  <button onclick="signUp()">Sign Up</button>
+</div>
+
+<!-- Login Page -->
+<div class="container hidden" id="loginPage">
+  <div id="notification"></div>
+  <h2>Login ❤️</h2>
+  <input type="text" id="loginUser" placeholder="Username">
+  <input type="password" id="loginPass" placeholder="Password">
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- Feeling Page -->
+<div class="container hidden" id="feelingPage">
+  <h2>What’s on your mind? 💭</h2>
+  <input type="text" id="feelingText" placeholder="Type how you feel...">
+  <select id="feelingEmoji">
+    <option value="">Select an emoji</option>
+    <option>😊 Happy</option>
+    <option>😢 Sad</option>
+    <option>😡 Angry</option>
+    <option>🥺 Upset</option>
+    <option>🤩 Excited</option>
+    <option>😴 Tired</option>
+  </select><br>
+  <button onclick="sendFeeling()">Send ❤️</button>
+</div>
+
+<!-- Sent Page -->
+<div class="container hidden" id="sentPage">
+  <h2>Your message has been sent to Aamir 💌</h2>
+  <p>He’ll get back to you soon (he’s thinking about it 💭)</p>
+  <button onclick="startGame()">Play a mini game 🎮</button>
+</div>
+
+<!-- Game Page -->
+<div class="container hidden" id="gamePage">
+  <h2>Catch the 💖!</h2>
+  <p>Score: <span id="score">0</span></p>
+  <div id="gameArea"></div>
+  <button onclick="backToStart()">Back to Start 🔁</button>
+</div>
+
+<script>
+  // -------------------
+  // Sign Up + Login
+  // -------------------
+  function signUp() {
+    const user = document.getElementById("signupUser").value.trim();
+    const pass = document.getElementById("signupPass").value;
+    if (user === "" || pass === "") {
+      alert("Please fill out both fields!");
+      return;
+    }
+    localStorage.setItem("anu_user", user);
+    localStorage.setItem("anu_pass", pass);
+    document.getElementById("signupPage").classList.add("hidden");
+    document.getElementById("loginPage").classList.remove("hidden");
+    const note = document.getElementById("notification");
+    note.textContent = "✅ You’ve signed up successfully! Now log in 💕";
+    note.style.display = "block";
+  }
+
+  function login() {
+    const user = document.getElementById("loginUser").value.trim();
+    const pass = document.getElementById("loginPass").value;
+    const savedUser = localStorage.getItem("anu_user");
+    const savedPass = localStorage.getItem("anu_pass");
+    if (user === savedUser && pass === savedPass) {
+      document.getElementById("loginPage").classList.add("hidden");
+      document.getElementById("feelingPage").classList.remove("hidden");
+    } else {
+      alert("Incorrect username or password 😔");
+    }
+  }
+
+  // -------------------
+  // Feelings Page
+  // -------------------
+  function sendFeeling() {
+    const feeling = document.getElementById("feelingText").value.trim();
+    const emoji = document.getElementById("feelingEmoji").value;
+    if (feeling === "" || emoji === "") {
+      alert("Please describe how you feel and choose an emoji!");
+      return;
+    }
+    document.getElementById("feelingPage").classList.add("hidden");
+    document.getElementById("sentPage").classList.remove("hidden");
+  }
+
+  // -------------------
+  // Game Logic
+  // -------------------
+  let score = 0;
+  let heartTimer;
+  function startGame() {
+    document.getElementById("sentPage").classList.add("hidden");
+    document.getElementById("gamePage").classList.remove("hidden");
+    score = 0;
+    document.getElementById("score").textContent = score;
+    startHearts();
+  }
+
+  function startHearts() {
+    const gameArea = document.getElementById("gameArea");
+    heartTimer = setInterval(() => {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.textContent = "💖";
+      const x = Math.random() * (gameArea.clientWidth - 40);
+      const y = Math.random() * (gameArea.clientHeight - 40);
+      heart.style.left = x + "px";
+      heart.style.top = y + "px";
+      gameArea.appendChild(heart);
+
+      heart.onclick = () => {
+        score++;
+        document.getElementById("score").textContent = score;
+        heart.remove();
+      };
+
+      // Remove hearts after 2s
+      setTimeout(() => {
+        heart.remove();
+      }, 2000);
+    }, 800);
+  }
+
+  function backToStart() {
+    clearInterval(heartTimer);
+    document.getElementById("gamePage").classList.add("hidden");
+    document.getElementById("signupPage").classList.remove("hidden");
+    localStorage.clear();
+  }
+</script>
+
+</body>
+</html>
